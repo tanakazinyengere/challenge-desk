@@ -34,7 +34,7 @@ export const HEADLINE = {
   none: "I found no entry rules in this text",
 };
 const UNDER = {
-  blocked: "Read the quoted line. If it is wrong about you, fill in the boxes about you.",
+  blocked: "Read the quoted line. If it looks wrong, check your age, student status and country.",
   check: "Each line below is copied from what you pasted.",
   open: "That is not a yes. Read the lines below before you start.",
   none: "Do not take that as a yes. Paste the eligibility part of the rules.",

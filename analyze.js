@@ -129,7 +129,7 @@ export function analyzeRules(text, profile = {}) {
         const legal = /\b(sanction|embargo|export|restricted part)/i.test(s);
         add("country", "Country", s, !country || (mine && legal) ? "check" : mine ? "blocks" : "fine", `It names ${named.join(", ")} as shut out or restricted.`);
       } else if (listed.length && (ONLY_FROM.test(bare) || MUST_LIVE.test(bare))) {
-        add("country", "Country", s, !country ? "check" : listed.includes(country) ? "fine" : "blocks", `Only people from ${new Intl.ListFormat("en", { type: "disjunction" }).format(listed)} can ${/\bprizes?\b/i.test(s) ? "win the prize" : "enter"}.`);
+        add("country", "Country", s, !country ? "check" : listed.includes(country) ? "fine" : "blocks", `Only people from ${new Intl.ListFormat("en", { type: "disjunction" }).format(listed.map((n) => (/^(United|Netherlands|Philippines|Bahamas|Gambia)/.test(n) ? "the " + n : n)))} can ${/\bprizes?\b/i.test(s) ? "win the prize" : "enter"}.`);
       } else if (EXCLUDES.test(s) || /\bexcept\b/i.test(s)) {
         add("country", "Country", s, !country ? "check" : mine ? "blocks" : "fine", `It shuts out ${named.join(", ")}.`);
       } else if (RESIDENCE.test(s) && /\b(eligib\w*|open to|may enter|participants? must|entrants? must)\b/i.test(s)) {
