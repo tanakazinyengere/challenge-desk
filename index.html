@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge Desk: which hackathons can you enter?</title>
+  <meta name="description" content="Open hackathons and data competitions with their deadlines, and whether you can enter, quoting the rule.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121519'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h9' stroke='%23ffb000' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header>
+    <p class="mark">Challenge Desk</p>
+    <h1>Which contests can you really enter?</h1>
+    <p>Deadlines in one place, each with a yes, no or check for you, and the rule it comes from.</p>
+  </header>
+  <main>
+    <form id="you" aria-label="About you">
+      <label>Age <input name="age" type="number" min="5" max="120" inputmode="numeric"></label>
+      <label>Student now
+        <select name="student"><option value="">Not said</option><option value="true">Yes</option><option value="false">No</option></select>
+      </label>
+      <label>Country
+        <select name="country"><option value="">Not said</option><option>Botswana</option><option>Brazil</option><option>Cuba</option><option>Ghana</option><option>India</option><option>Iran</option><option>Kenya</option><option>Malawi</option><option>Mozambique</option><option>Namibia</option><option>Nigeria</option><option>North Korea</option><option>Russia</option><option>Rwanda</option><option>South Africa</option><option>Tanzania</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option></select>
+      </label>
+      <label class="tick"><input name="cash" type="checkbox"> Cash prizes only</label>
+    </form>
+    <p id="tally" role="status"></p>
+    <ul id="board"></ul>
+    <div class="actions">
+      <button id="calendar" type="button">Calendar file for saved (<span id="saved-count">0</span>)</button>
+      <p id="calendar-note" role="status"></p>
+    </div>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the desk</h2>
+      <p>Say who you are and what you want. It sorts the board, quotes rules and keeps your shortlist.</p>
+      <p class="assistant-note">Your messages and this page's data go to the AI provider you choose below, on your own key. The board works without it.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The board still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Rules last read on 23 December 2026. Organisers change rules: the linked page is the authority. Not affiliated with any organiser.</p>
+  </footer>
+</body>
+</html>

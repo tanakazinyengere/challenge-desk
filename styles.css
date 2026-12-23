@@ -1,0 +1,54 @@
+/* A departures board: the deadline is the biggest thing on each row. */
+:root { --ink: #121519; --panel: #1b2027; --line: #2c333d; --text: #e9ecef; --soft: #9aa4b2; --amber: #ffb000; --yes: #5fd08a; --no: #ff7d6e; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+header, main, footer { width: 100%; max-width: 860px; margin: 0 auto; padding-inline: 16px; }
+header { padding-top: 40px; }
+.mark { margin: 0; color: var(--amber); font: 700 14px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+h1 { margin: 12px 0 8px; font-size: clamp(28px, 7vw, 48px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+header p:last-child { margin: 0; color: var(--soft); max-width: 52ch; }
+#you { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 28px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+#you label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); min-width: 0; }
+#you input, #you select { width: 100%; min-height: 44px; padding: 8px; font: inherit; color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+#you .tick { display: flex; align-items: center; gap: 8px; align-self: end; min-height: 44px; }
+#you .tick input { width: 20px; min-height: 20px; accent-color: var(--amber); }
+#tally { color: var(--soft); font-variant-numeric: tabular-nums; }
+#board { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.clock { display: grid; align-content: start; justify-items: start; font-family: ui-monospace, Consolas, monospace; color: var(--amber); }
+.clock strong { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock span { font-size: 12px; color: var(--soft); }
+.row h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.row p { margin: 4px 0 0; }
+.meta { color: var(--soft); font-size: 13px; }
+.verdict { font-weight: 600; }
+.yes .verdict { color: var(--yes); }
+.no .verdict { color: var(--no); }
+.check .verdict { color: var(--amber); }
+.no h3, .no .prize { color: var(--soft); }
+details { margin-top: 8px; }
+summary { cursor: pointer; min-height: 32px; color: var(--soft); }
+blockquote { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-radius: 8px; font-size: 14px; }
+a { color: var(--amber); }
+button { font: inherit; cursor: pointer; }
+.save, #calendar { min-height: 44px; margin-top: 8px; padding: 8px 18px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+.save[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1a1200; }
+#calendar { background: var(--amber); border-color: var(--amber); color: #1a1200; font-weight: 600; max-width: 100%; }
+button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+footer { padding-block: 32px; color: var(--soft); font-size: 13px; }
+
+/* Assistant */
+.assistant { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.assistant h2 { margin: 0; }
+.assistant-note { color: var(--soft); font-size: 13px; }
+#agent-app { --ns-font: system-ui, sans-serif; --ns-bg: #ffffff; --ns-fg: #1f2328; --ns-primary: #8a5a00; --ns-accent: #8a5a00; --ns-border: #d0d7de; --ns-panelbg: #ffffff; --ns-msgbg: #f6f8fa; --ns-muted: #59636e; min-width: 0; }
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; margin-top: 16px; }
+.assistant-panels > * { min-width: 0; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(640px, 75dvh); }
+#agent-app .ns-chat { background: var(--ns-bg); color: var(--ns-fg); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+@media (max-width: 640px) { .assistant-panels { grid-template-columns: minmax(0, 1fr); } }

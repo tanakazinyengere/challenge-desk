@@ -1,0 +1,59 @@
+{
+  "brand": "Challenge Desk Assistant",
+  "networks": [
+    {
+      "name": "challenge_desk",
+      "front_man": "desk",
+      "hocon": "./challenge_desk.network.json",
+      "description": "Ask which competitions you can enter. Answers quote the rules.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "I am 24, a student in Zimbabwe. What can I enter that pays cash?",
+        "What closes in the next two weeks?",
+        "Save the ones I qualify for and give me a calendar file",
+        "Can you submit my entry for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "challenge_desk",
+    "front_man": "desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#8a5a00" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      { "network": "challenge_desk", "front_man": "desk", "aliases": ["challenge_desk", "desk"], "url": "challenge_desk" }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["search_challenges", "check_eligibility", "get_rules", "set_profile", "save_challenge", "download_calendar"]
+  }
+}
