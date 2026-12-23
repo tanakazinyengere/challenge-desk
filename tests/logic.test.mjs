@@ -12,7 +12,8 @@ test("verdicts follow the rules and never say yes when something is unknown", ()
   assert.equal(verdict("cognizant-agentic-web", {}), "check");
   assert.equal(verdict("checkpoint-lineage", adultStudent), "no");
   assert.equal(verdict("forgehacks-dec-2026", { ...adultStudent, isStudent: false }), "no");
-  assert.equal(verdict("zyrelyx-global-ai", adultStudent), "check");
+  assert.equal(verdict("zyrelyx-global-ai", adultStudent), "yes");
+  assert.equal(verdict("zyrelyx-global-ai", { ...adultStudent, age: 17 }), "no");
 });
 
 test("search sorts by closing date and the calendar holds one event each", () => {
