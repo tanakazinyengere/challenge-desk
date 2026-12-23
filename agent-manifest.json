@@ -10,6 +10,7 @@
       "sample_queries": [
         "I am 24, a student in Zimbabwe. What can I enter that pays cash?",
         "What closes in the next two weeks?",
+        "Here are a contest's rules. Can I enter?",
         "Save the ones I qualify for and give me a calendar file",
         "Can you submit my entry for me?"
       ]
@@ -54,6 +55,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["search_challenges", "check_eligibility", "get_rules", "set_profile", "save_challenge", "download_calendar"]
+    "agentTools": ["search_challenges", "check_eligibility", "check_rules_text", "get_rules", "set_profile", "save_challenge", "download_calendar"]
   }
 }

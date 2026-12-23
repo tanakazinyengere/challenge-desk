@@ -39,9 +39,10 @@ How to work:
 - When the visitor tells you their age, student status or country, call website_set_profile so the page shows their verdicts.
 - Use website_search_challenges to list and to learn ids, and website_get_rules for what an entry needs.
 - Save to the shortlist or download the calendar only when asked.
+- When the visitor pastes contest rules, call website_check_rules_text with that text and report the quoted lines. Never add a rule it did not return.
 Reply in short Markdown: nearest deadline first, with days left, prize and verdict.
 """,
-            "tools": ["eligibility_clerk", "website_search_challenges", "website_get_rules", "website_set_profile", "website_save_challenge", "website_download_calendar"]
+            "tools": ["eligibility_clerk", "website_search_challenges", "website_get_rules", "website_check_rules_text", "website_set_profile", "website_save_challenge", "website_download_calendar"]
         },
         {
             "name": "eligibility_clerk",
@@ -58,6 +59,13 @@ How to work:
 - If a detail is missing and changes the verdict, say which one.
 """,
             "tools": ["website_check_eligibility", "website_get_rules"]
-        }
+        },
+        { "name": "website_search_challenges", "toolbox": "website_search_challenges" },
+        { "name": "website_check_eligibility", "toolbox": "website_check_eligibility" },
+        { "name": "website_get_rules", "toolbox": "website_get_rules" },
+        { "name": "website_check_rules_text", "toolbox": "website_check_rules_text" },
+        { "name": "website_set_profile", "toolbox": "website_set_profile" },
+        { "name": "website_save_challenge", "toolbox": "website_save_challenge" },
+        { "name": "website_download_calendar", "toolbox": "website_download_calendar" }
     ]
 }

@@ -3,16 +3,70 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ink); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
-header, main, footer { width: 100%; max-width: 860px; margin: 0 auto; padding-inline: 16px; }
-header { padding-top: 40px; }
+header, main, footer { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 16px; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.bar nav a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; color: var(--soft); text-decoration: none; border-radius: 8px; transition: color .15s, background-color .15s; }
+.bar nav a:hover { color: var(--text); background: var(--panel); }
 .mark { margin: 0; color: var(--amber); font: 700 14px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em; }
-h1 { margin: 12px 0 8px; font-size: clamp(28px, 7vw, 48px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
-header p:last-child { margin: 0; color: var(--soft); max-width: 52ch; }
-#you { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 28px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-#you label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); min-width: 0; }
-#you input, #you select { width: 100%; min-height: 44px; padding: 8px; font: inherit; color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
-#you .tick { display: flex; align-items: center; gap: 8px; align-self: end; min-height: 44px; }
-#you .tick input { width: 20px; min-height: 20px; accent-color: var(--amber); }
+h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.lead { margin: 0; color: var(--soft); max-width: 52ch; }
+
+/* Split screen: the input half owns the heading, the answer half scrolls (21st.dev). Phones read it in source order. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 40px; }
+.ask, .result { min-width: 0; }
+@media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: start; padding-top: 40px; } }
+@media (min-width: 900px) and (min-height: 800px) { .ask { position: sticky; top: 16px; } }
+#you { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin-top: 20px; }
+#you label, #paste > label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); min-width: 0; }
+input, select, textarea { width: 100%; min-width: 0; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; transition: border-color .15s, box-shadow .2s; }
+#you input, #you select { min-height: 44px; padding: 8px; }
+#paste { display: grid; gap: 6px; margin-top: 14px; }
+textarea { padding: 12px; resize: vertical; font-size: 16px; }
+input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 4px rgb(255 176 0 / .14); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#paste-note { margin: 0; min-height: 1.5em; color: var(--amber); font-size: 14px; }
+.tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--soft); }
+.tick input { width: 20px; height: 20px; accent-color: var(--amber); }
+.contests { padding-top: 24px; border-top: 1px solid var(--line); }
+.contests h2 { margin: 0 0 4px; }
+
+.proof, .answer, .clause, .whole { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.proof .big { margin: 0; font: 400 20px/1 ui-monospace, Consolas, monospace; color: var(--soft); }
+.proof .big strong { font-size: clamp(56px, 12vw, 88px); color: var(--amber); }
+.proof ol { margin: 16px 0 0; padding-left: 20px; color: var(--soft); }
+.answer h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.answer p { margin: 6px 0 0; color: var(--soft); }
+.answer.blocked { border-color: var(--no); } .answer.blocked h2 { color: var(--no); }
+.answer.check, .answer.none { border-color: var(--amber); } .answer.check h2, .answer.none h2 { color: var(--amber); }
+.clauses { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.clause { min-width: 0; transition: transform .18s, border-color .18s; }
+.clause:hover { transform: translateY(-2px); border-color: var(--soft); }
+.clause p { margin: 0; }
+.clause-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); }
+.chip { padding: 2px 8px; border-radius: 999px; font-weight: 700; color: var(--ink); background: var(--soft); }
+.blocks .chip { background: var(--no); } .check .chip { background: var(--amber); } .fine .chip { background: var(--yes); }
+.clause blockquote { margin: 10px 0 6px; padding: 0; background: linear-gradient(rgb(255 176 0 / .2), rgb(255 176 0 / .2)) 0 100% / 100% 100% no-repeat; border-radius: 0; font-size: 15px; }
+.blocks blockquote { background-image: linear-gradient(rgb(255 125 110 / .24), rgb(255 125 110 / .24)); }
+.read blockquote { background: none; }
+.why { color: var(--soft); font-size: 13px; }
+.whole pre { margin: 8px 0 0; white-space: pre-wrap; font: inherit; font-size: 14px; max-height: 50dvh; overflow: auto; }
+.warn { color: var(--amber); }
+.limit { color: var(--soft); font-size: 13px; }
+
+/* Entrance, then small answers to what you do. All of it off for people who ask for less motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } }
+@keyframes sweep { from { background-size: 0 100%; } }
+.bar, h1, .lead, #you, #paste, .proof { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.lead { animation-delay: .06s; } #you { animation-delay: .12s; } #paste { animation-delay: .18s; } .proof { animation-delay: .24s; }
+.proof li { animation: rise .45s both; } .proof li:nth-child(1) { animation-delay: .4s; } .proof li:nth-child(2) { animation-delay: .5s; } .proof li:nth-child(3) { animation-delay: .6s; }
+.answer { animation: pop .28s cubic-bezier(.2,.8,.2,1) both; }
+.clause { animation: rise .35s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 55ms); }
+.clause blockquote { animation: sweep .6s ease-out backwards; animation-delay: calc(var(--i) * 55ms + .25s); }
+button { transition: transform .1s, background-color .15s, border-color .15s; }
+button:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 #tally { color: var(--soft); font-variant-numeric: tabular-nums; }
 #board { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
@@ -32,9 +86,9 @@ summary { cursor: pointer; min-height: 32px; color: var(--soft); }
 blockquote { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-radius: 8px; font-size: 14px; }
 a { color: var(--amber); }
 button { font: inherit; cursor: pointer; }
-.save, #calendar { min-height: 44px; margin-top: 8px; padding: 8px 18px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+.save, #calendar, #paste button { min-height: 44px; margin-top: 8px; padding: 8px 18px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
 .save[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1a1200; }
-#calendar { background: var(--amber); border-color: var(--amber); color: #1a1200; font-weight: 600; max-width: 100%; }
+#calendar, #paste .primary { background: var(--amber); border-color: var(--amber); color: #1a1200; font-weight: 600; max-width: 100%; }
 button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 footer { padding-block: 32px; color: var(--soft); font-size: 13px; }
 

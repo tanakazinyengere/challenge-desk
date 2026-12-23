@@ -1,4 +1,5 @@
 // The page. The assistant's actions call the same App.page methods the buttons call.
+import { countryOptions, mount as mountChecker } from "./checker.js";
 import { CHECKED } from "./data.js";
 import { calendarFile, checkEligibility, daysLeft, findChallenge, search } from "./logic.js";
 
@@ -76,6 +77,7 @@ export class App {
     const counts = rows.reduce((n, r) => ({ ...n, [r.check.verdict]: (n[r.check.verdict] || 0) + 1 }), {});
     document.querySelector("#tally").textContent = `${rows.length} open · ${counts.yes || 0} you can enter · ${counts.no || 0} not for you · ${counts.check || 0} to check`;
     document.querySelector("#saved-count").textContent = String(this.state.saved.length);
+    document.dispatchEvent(new Event("desk:profile"));
   }
 
   card(r) {
@@ -115,11 +117,14 @@ export class App {
   mount() {
     const form = document.querySelector("#you");
     const { profile, cashOnly } = this.state;
+    countryOptions(form.country);
     form.age.value = profile.age ?? "";
     form.student.value = typeof profile.isStudent === "boolean" ? String(profile.isStudent) : "";
     form.country.value = profile.country ?? "";
     form.cash.checked = cashOnly;
-    form.addEventListener("input", () => {
+    // The cash box sits by the board, outside the form's element, so listen on the page.
+    document.addEventListener("input", (event) => {
+      if (event.target.form !== form) return;
       const age = Number.parseInt(form.age.value, 10);
       this.state.profile = {
         ...(Number.isInteger(age) ? { age } : {}),
@@ -134,6 +139,7 @@ export class App {
       const result = this.downloadCalendar();
       document.querySelector("#calendar-note").textContent = result.ok ? `Downloaded ${result.events} deadline(s).` : result.reason;
     });
+    mountChecker(() => this.getState().profile);
     this.render();
   }
 }

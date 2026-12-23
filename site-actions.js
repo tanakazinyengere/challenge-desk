@@ -1,4 +1,5 @@
 // What the agents can do on this page. Reads use logic.js; writes use the page's methods.
+import { check, loadModel } from "./checker.js";
 import { CHALLENGES } from "./data.js";
 import { checkAll, checkEligibility, findChallenge, rules, search } from "./logic.js";
 import { App } from "./script.js";
@@ -31,6 +32,16 @@ export function registerActions(actions) {
     execute: ({ id, ...given }) => {
       const profile = { ...App.page.getState().profile, ...given };
       return id ? checkEligibility(findChallenge(id), profile) : { results: checkAll(profile) };
+    },
+  });
+  actions.register({
+    name: "check_rules_text",
+    description: "Read the rules of any contest, as text, and return each line that decides whether this person may enter, quoted, with blocks, check, fine or read. Not finding a rule is not a yes.",
+    effect: "read",
+    inputSchema: object({ text: { type: "string", minLength: 40, maxLength: 60000, description: "The rules text, as copied from the contest page." }, ...profileSchema }, ["text"]),
+    execute: async ({ text, ...given }) => {
+      const result = check(text, { ...App.page.getState().profile, ...given }, await loadModel());
+      return { verdict: result.verdict, lines: result.found.slice(0, 14).map((f) => ({ effect: f.effect, about: f.label, quote: f.sentence.slice(0, 400) })) };
     },
   });
   actions.register({

@@ -1,0 +1,8 @@
+{"p1":{"blocked":false,"clauses":[["age","must be 18+"],["team","Teams consist of"],["team","belong to only one team"],["window","created during the hackathon timeframe"]]},
+"p2":{"blocked":false,"clauses":[["age","at least 18 years of age"],["country","comprehensive sanctions"],["team","Teams may consist of"]]},
+"p3":{"blocked":false,"clauses":[["student","currently enrolled as undergraduate"],["membership","IFT Student Member status"],["team","students and represent at least"],["venue","present during the team announcement"]]},
+"p4":{"blocked":false,"clauses":[["student","currently enrolled in an undergrad"],["venue","physically at the venue"],["team","no less than 4"]]},
+"p5":{"blocked":false,"clauses":[["age","age of majority"],["team","member of only one team"],["team","maximum number of participants in one team"]]},
+"p6":{"blocked":false,"clauses":[["student","postgraduate student"],["team","up to 5 members"]]},
+"p7":{"blocked":true,"clauses":[["country","domiciled in Australia"],["student","limited to undergraduate students"],["team","participate in a single team"],["team","teams of 3"]]},
+"p8":{"blocked":false,"clauses":[["team","1 to 4 students"],["student","current students or have graduated"],["venue","present at the award ceremony"]]}}

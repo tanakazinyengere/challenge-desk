@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Challenge Desk: which hackathons can you enter?</title>
-  <meta name="description" content="Open hackathons and data competitions with their deadlines, and whether you can enter, quoting the rule.">
+  <title>Challenge Desk: what in the rules shuts you out?</title>
+  <meta name="description" content="Paste any contest rules and see each line that can shut you out, quoted. Plus open hackathons with deadlines.">
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121519'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h9' stroke='%23ffb000' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -12,28 +12,57 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
-  <header>
+  <header class="bar">
     <p class="mark">Challenge Desk</p>
-    <h1>Which contests can you really enter?</h1>
-    <p>Deadlines in one place, each with a yes, no or check for you, and the rule it comes from.</p>
+    <nav aria-label="Sections"><a href="#check">Check rules</a><a href="#contests">Open contests</a><a href="#assistant">Ask</a></nav>
   </header>
   <main>
-    <form id="you" aria-label="About you">
-      <label>Age <input name="age" type="number" min="5" max="120" inputmode="numeric"></label>
-      <label>Student now
-        <select name="student"><option value="">Not said</option><option value="true">Yes</option><option value="false">No</option></select>
-      </label>
-      <label>Country
-        <select name="country"><option value="">Not said</option><option>Botswana</option><option>Brazil</option><option>Cuba</option><option>Ghana</option><option>India</option><option>Iran</option><option>Kenya</option><option>Malawi</option><option>Mozambique</option><option>Namibia</option><option>Nigeria</option><option>North Korea</option><option>Russia</option><option>Rwanda</option><option>South Africa</option><option>Tanzania</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option></select>
-      </label>
-      <label class="tick"><input name="cash" type="checkbox"> Cash prizes only</label>
-    </form>
-    <p id="tally" role="status"></p>
-    <ul id="board"></ul>
-    <div class="actions">
-      <button id="calendar" type="button">Calendar file for saved (<span id="saved-count">0</span>)</button>
-      <p id="calendar-note" role="status"></p>
-    </div>
+    <section id="check" class="split">
+      <div class="ask">
+        <h1>Paste the rules. See what can shut you out.</h1>
+        <p class="lead">For any contest. Each line that decides whether you may enter, quoted from the page. Nothing you paste leaves your browser.</p>
+        <form id="you" aria-label="About you">
+          <label>Age <input name="age" type="number" min="5" max="120" inputmode="numeric"></label>
+          <label>Student now
+            <select name="student"><option value="">Not said</option><option value="true">Yes</option><option value="false">No</option></select>
+          </label>
+          <label>Country
+            <select name="country"><option value="">Not said</option></select>
+          </label>
+        </form>
+        <form id="paste" aria-label="Contest rules">
+          <label for="rules">Rules text</label>
+          <textarea id="rules" rows="8" spellcheck="false" placeholder="Paste the rules page here"></textarea>
+          <div class="actions">
+            <button type="submit" class="primary">Check these rules</button>
+            <button type="button" id="sample">Try a sample</button>
+          </div>
+          <p id="paste-note" role="status"></p>
+        </form>
+      </div>
+      <div id="result" class="result" aria-live="polite">
+        <div class="proof">
+          <p class="big"><strong>22</strong> of 26</p>
+          <p>entry rules found on 8 rules pages it had never seen. Pattern matching alone found 12.</p>
+          <ol>
+            <li>Patterns say what a line means for you.</li>
+            <li>A small model we trained finds lines the patterns miss.</li>
+            <li>The whole eligibility section is one tap away.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="contests" class="contests" aria-labelledby="contests-heading">
+      <h2 id="contests-heading">Open contests, already read</h2>
+      <label class="tick"><input name="cash" type="checkbox" form="you"> Cash prizes only</label>
+      <p id="tally" role="status"></p>
+      <ul id="board"></ul>
+      <div class="actions">
+        <button id="calendar" type="button">Calendar file for saved (<span id="saved-count">0</span>)</button>
+        <p id="calendar-note" role="status"></p>
+      </div>
+    </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask the desk</h2>
