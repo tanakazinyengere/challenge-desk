@@ -32,3 +32,6 @@ More labelled pages, other languages, and reading a rules page from its link.
 
 ## Limits
 English only. It can miss rules, and the organiser's page is the authority. The board works without a model key; the assistant needs one.
+
+## Credits
+The assistant runtime, the page bridge and the mount code come from the agentify-website skill in cognizant-ai-labs/agentic-web (Apache 2.0). The agent network is written for neuro-san. The page layout follows split-screen patterns seen on 21st.dev; no component code was copied.

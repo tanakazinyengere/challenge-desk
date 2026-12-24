@@ -45,3 +45,5 @@ page is the authority. It does not register you or submit anything, and it is no
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache 2.0, see
 `runtime/LICENSE.txt`). The checker, its model, the board, rules, data, actions, bridge reads and agent network were written on 23 December
 2026 with Claude Code as the coding tool.
+The agent network is written for neuro-san. The page layout follows split-screen patterns seen on 21st.dev; no component
+code was copied.
