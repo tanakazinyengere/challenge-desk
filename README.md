@@ -1,7 +1,8 @@
 # Challenge Desk
 
-Paste any contest's rules and see each line that can shut you out, quoted from the page.
+Drop a contest link, or paste its rules, and see each line that can shut you out, quoted from the page.
 It also lists open hackathons and data competitions by closing date, with a verdict for you.
+Live: https://challenge-desk.pages.dev · MCP for other agents: https://challenge-desk.pages.dev/mcp
 
 ## Why
 
@@ -10,14 +11,15 @@ list of countries, sometimes under "Prizes". You can lose a weekend building for
 
 ## What it does
 
-- **Paste the rules.** Patterns (`analyze.js`) say what a line means for your age, student status and country.
-  A small model we trained (`clause-model.js`) finds lines the patterns miss. The whole eligibility section is one tap away.
-  It all runs in your browser: what you paste is not sent anywhere.
-- **Measured.** 22 of 26 entry rules found on 8 pages it had not been built from. Patterns alone found 12.
-  Method, misses and limits: [`docs/measurement.md`](docs/measurement.md).
-- **It never says "you can enter"** about pasted rules, only that it found nothing it can check that blocks you.
+- **Five agents, shown as they work.** Scout fetches the rules, Reader runs our patterns and classifier, Analyst (an AI) points at
+  rule lines, Auditor strikes out what those lines do not say, Skeptic (a second AI) argues back. Plain code gives the answer.
+- **Models point, they never write.** No invented quotes, and a page cannot talk the answer round.
+- **Measured.** 26 of 26 entry rules on 8 held-out pages, against 22 without AI and 12 with patterns alone:
+  [`docs/measurement.md`](docs/measurement.md). How it is built: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+- **Watch a page** and see which rule lines changed since you saved it.
+- **It never says "you can enter"** about a checked page, only that it found nothing that blocks you.
 - **A board** of contests read by hand, sorted by closing date, with a shortlist and a calendar file.
-- **An assistant** that runs in your browser on your own model key. It uses the same checker.
+- **An assistant** that runs in your browser on your own model key.
 
 ## Open agentic website
 
@@ -31,19 +33,19 @@ list of countries, sometimes under "Prizes". You can lose a weekend building for
 
 ```shell
 node --test "tests/*.test.mjs"
-python -m http.server 8080
+node build.mjs            # dist/ is what gets deployed (Cloudflare Pages, AI binding `AI`, KV binding `CACHE`)
 ```
 
 ## What it does not do
 
-The checker reads English only and can miss a rule. The board was read by hand on 23 December 2026 and covers eight contests. Organisers change rules, so the linked
+The readers take English only and can miss a rule. PDFs, script-built pages and sites that refuse servers need pasting. The board was read by hand on 23 December 2026 and covers eight contests. Organisers change rules, so the linked
 page is the authority. It does not register you or submit anything, and it is not affiliated with any organiser.
 
 ## Credits
 
 `runtime/`, `bridge/action-bridge.html` and the assistant mount in `site.js` come from the agentify-website skill in
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache 2.0, see
-`runtime/LICENSE.txt`). The checker, its model, the board, rules, data, actions, bridge reads and agent network were written on 23 December
-2026 with Claude Code as the coding tool.
+`runtime/LICENSE.txt`). The agents, checker, classifier, board, rules, data, actions, bridge reads and agent network were written on 23 and 24 December
+2026 with Claude Code as the coding tool. The AI readers are Gemma 4 and GLM 4.7 Flash on Cloudflare Workers AI.
 The agent network is written for neuro-san. The page layout follows split-screen patterns seen on 21st.dev; no component
 code was copied.

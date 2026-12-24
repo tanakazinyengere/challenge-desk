@@ -1,6 +1,24 @@
 # How well it finds the rules
 
-Measured on 23 December 2026.
+Measured on 23 and 24 December 2026.
+
+## With the AI readers (what the site does now)
+
+The same 8 held-out pages and 26 rules, run through the live `/api/check`:
+
+| Reader | Rules found | Pages with the right "shuts you out" answer |
+| --- | --- | --- |
+| Patterns + our classifier | 22 of 26 | |
+| AI analyst and auditor alone | 26 of 26 | |
+| Everything together | **26 of 26** | **8 of 8** |
+
+On the 7 development pages the prompt was tried on first: 25 of 25 rules (23 of 25 without AI), 7 of 7 answers.
+
+Read this too: the 8 pages had been read by Claude Code when it labelled them on 23 December, so they are held out from the
+prompt and the code, not from the builder. This counts rules found (recall). The readers also surface some lines that are
+not strictly entry conditions, and that was not counted. Model output varies a little between runs; two runs both gave 26 of 26.
+
+## The two readers that run in the browser (23 December)
 
 ## Result
 

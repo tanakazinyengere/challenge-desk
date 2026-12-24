@@ -2,6 +2,11 @@
   "protocol": "nsdeploy-agent-mcp/v1",
   "network": "challenge_desk",
   "front_man": "desk",
-  "available": false,
-  "reason": "This is a static bundle; a public MCP facade requires an application host."
+  "available": true,
+  "endpoint": "https://challenge-desk.pages.dev/mcp",
+  "tools": [
+    "check_contest_rules",
+    "list_open_contests",
+    "get_contest"
+  ]
 }

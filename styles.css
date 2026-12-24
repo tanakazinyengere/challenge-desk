@@ -14,7 +14,7 @@ h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; let
 
 /* Split screen: the input half owns the heading, the answer half scrolls (21st.dev). Phones read it in source order. */
 .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 40px; }
-.ask, .result { min-width: 0; }
+.ask, .side, .result { min-width: 0; }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: start; padding-top: 40px; } }
 @media (min-width: 900px) and (min-height: 800px) { .ask { position: sticky; top: 16px; } }
 #you { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin-top: 20px; }
@@ -54,6 +54,30 @@ input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shad
 .warn { color: var(--amber); }
 .limit { color: var(--soft); font-size: 13px; }
 
+/* The five agents, lighting up as they finish. */
+.trail { list-style: none; margin: 0 0 12px; padding: 6px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.trail[hidden] { display: none; }
+.trail li { display: grid; grid-template-columns: 10px 68px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 14px; animation: rise .35s backwards; transition: opacity .25s; }
+.trail li + li { border-top: 1px solid var(--line); }
+.trail li:nth-child(2) { animation-delay: .05s; } .trail li:nth-child(3) { animation-delay: .1s; } .trail li:nth-child(4) { animation-delay: .15s; } .trail li:nth-child(5) { animation-delay: .2s; }
+.trail .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); transition: background-color .25s; }
+.trail .job, .trail .time { color: var(--soft); }
+.trail .time { font: 12px ui-monospace, Consolas, monospace; white-space: nowrap; }
+.trail li:not(.done, .busy) { opacity: .55; }
+.trail .busy .dot { background: var(--amber); animation: beat 1s infinite; }
+.trail .done .dot { background: var(--yes); animation: pop .3s; }
+.trail .done .job { color: var(--text); }
+@keyframes beat { 50% { transform: scale(1.5); opacity: .5; } }
+.answer.waiting { color: var(--soft); }
+.watched ul { list-style: none; margin: 0; padding: 0; }
+.watched li { padding: 10px 0; border-top: 1px solid var(--line); }
+.watched p { margin: 0; }
+.watched button + button { margin-left: 8px; }
+.watched h2 { font-size: 18px; margin: 16px 0 6px; }
+.for-agents { padding-top: 24px; margin-top: 32px; border-top: 1px solid var(--line); }
+.for-agents h2 { margin: 0 0 4px; }
+code { font-size: .9em; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+
 /* Entrance, then small answers to what you do. All of it off for people who ask for less motion. */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pop { from { opacity: 0; transform: scale(.96); } }
@@ -86,7 +110,7 @@ summary { cursor: pointer; min-height: 32px; color: var(--soft); }
 blockquote { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-radius: 8px; font-size: 14px; }
 a { color: var(--amber); }
 button { font: inherit; cursor: pointer; }
-.save, #calendar, #paste button { min-height: 44px; margin-top: 8px; padding: 8px 18px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+.save, #calendar, #paste button, #extras button { min-height: 44px; margin-top: 8px; padding: 8px 18px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
 .save[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1a1200; }
 #calendar, #paste .primary { background: var(--amber); border-color: var(--amber); color: #1a1200; font-weight: 600; max-width: 100%; }
 button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }

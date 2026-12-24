@@ -1,5 +1,6 @@
 // The page. The assistant's actions call the same App.page methods the buttons call.
-import { countryOptions, mount as mountChecker } from "./checker.js";
+import { countryOptions } from "./checker.js";
+import { mount as mountChecker } from "./desk.js";
 import { CHECKED } from "./data.js";
 import { calendarFile, checkEligibility, daysLeft, findChallenge, search } from "./logic.js";
 

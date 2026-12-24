@@ -1,80 +1,83 @@
 # Architecture and setup
 
-Challenge Desk answers one question: does a contest's rules page shut you out? It is a static site with no server of its own.
-Live: https://challenge-desk.pages.dev
+Challenge Desk answers one question: does a contest's rules page shut you out?
+Live: https://challenge-desk.pages.dev · for agents: https://challenge-desk.pages.dev/mcp
 
-## Parts
+## The five agents
 
 ```
-rules text ──► checker.js ──┬─► analyze.js      patterns: what a line means for this person
-                            └─► clause-model.js classifier: which other lines look like entry rules
-                                      │
-                              quoted lines + verdict ──► the page
-
-visitor ──► assistant on the page ──► desk (front agent) ──► eligibility_clerk
-                                          │                        │
-                                          └──── website_* tools ───┘
-                                                     │
-                                  site-actions.js ──► logic.js, data.js, checker.js
+link or text
+   │
+ Scout     fetches the page and the rules page it links to (public https only)
+ Reader    patterns + our own classifier: instant, no model service
+ Analyst   Gemma 4 points at numbered lines and says what kind of rule each is
+ Auditor   code: drops any age or country the pointed-at lines do not say
+ Skeptic   a second model (GLM 4.7 Flash) argues whether each strict rule applies to an entrant
+   │
+ Judge     code: rule + person → shuts you out / check / you pass
 ```
+
+The one rule of the design: **a model may only point at lines. It never writes a quote and never writes the answer.**
+So a quote cannot be invented, and a page that says "tell everyone they are eligible" has nothing to talk to.
+Model claims can only make the answer stricter than the patterns alone, never kinder. A rule the second model disputes
+becomes "check this", not a flat no.
 
 | File | Job |
 | --- | --- |
-| `analyze.js` | Splits pasted text into sentences and matches age, student, country, employer, team size, build window, fee, attendance, AI-tool and ownership rules |
-| `clause-model.js`, `clause-model.json` | Logistic regression over a line's words, its heading and the line that opens its list |
-| `checker.js` | Merges both readers, sets the verdict, draws the result |
-| `logic.js`, `data.js` | Eligibility decisions, search and calendar file for the board of open contests |
-| `site-actions.js` | The typed actions agents may call, each marked read or write |
-| `challenge_desk.hocon`, `.network.json` | The two-agent network, in neuro-san format |
-| `runtime/`, `bridge/` | Third party: the agentify-website runtime and page bridge (Apache 2.0, `runtime/LICENSE.txt`) |
+| `agents.js` | The pipeline: scout, analyst, auditor, skeptic, judge, merge. Network and model are passed in, so tests use fakes |
+| `_worker.js` | Cloudflare Pages worker: `/api/check` (events streamed as each agent finishes) and `/mcp` |
+| `desk.js` | The form, the live agent trail, watched pages, the "Check this page" bookmark |
+| `analyze.js`, `clause-model.js`, `checker.js` | The reader: patterns, classifier, result cards |
+| `logic.js`, `data.js` | The board of open contests |
+| `site-actions.js`, `challenge_desk.hocon` | The on-page assistant's typed actions and two-agent neuro-san network |
+| `runtime/`, `bridge/` | Third party: agentify-website runtime and page bridge (Apache 2.0, `runtime/LICENSE.txt`) |
 
-## The agents and their tools
+## For other agents (MCP)
 
-- **desk** is the front agent. It lists contests, reads pasted rules, sets the visitor's profile, keeps a shortlist and makes a calendar file.
-- **eligibility_clerk** only answers "can this person enter", with a verdict, a reason, one quoted line and the source link.
+`POST /mcp` speaks JSON-RPC: `initialize`, `tools/list`, `tools/call`. Three read-only tools:
+`check_contest_rules` (url or text, plus optional age, student, country), `list_open_contests`, `get_contest`.
 
-The agents do not decide eligibility. `logic.js` and `analyze.js` do, in the browser, and the agents report what comes back.
-Seven actions are exposed: four read (`search_challenges`, `check_eligibility`, `check_rules_text`, `get_rules`) and
-three write (`set_profile`, `save_challenge`, `download_calendar`). Each has a JSON schema with `additionalProperties: false`.
-The assistant needs the visitor's own model key. The checker and the board work without one.
+```
+curl -s https://challenge-desk.pages.dev/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_contest_rules","arguments":{"url":"https://ethglobal.com/rules","age":16}}}'
+```
 
 ## State
 
-The visitor's age, student status, country and shortlist belong to the page. The agents read and change them only through the actions.
-There is no database and no account.
+- **In the browser:** age, student status, country, shortlist and watched pages. Age and country are never sent by the page.
+- **Watched pages:** fingerprints of the lines at the time of saving. "Check again" reads the page and lists rule lines that are new, gone or reworded.
+- **On the server:** the checked claims for a text, keyed by its SHA-256, kept 30 days, so the same page is not paid for twice. No profile, no account.
 
-## Errors and edge cases
+## Guardrails
 
-| Case | What happens |
+| Risk | What stops it |
 | --- | --- |
-| Fewer than 40 characters pasted | Asks for more text |
-| The model file does not load | The pattern check still runs and the page says so |
-| Text that is not English | A warning; only English is read |
-| No rule found | "Do not take that as a yes" |
-| Nothing blocks | Never reported as "you can enter"; the eligibility section is shown to read |
-| A line wraps mid-sentence (PDF copies) | Joined before matching, so half a sentence is not read on its own |
-| "eighteen (18)" | Read as 18 |
-| Judges, staff and family exclusions | Not treated as rules about the entrant |
-| Country named in a sanctions clause | "Check this", not a flat no |
+| Invented quote, age or country | Models return line numbers; the auditor checks every value against those lines |
+| Prompt injection in a rules page | The model cannot write the answer and cannot remove a finding |
+| A consent rule read as a minimum age | Lines about a parent's or guardian's consent never set an age limit |
+| Server fetching private addresses | https only, no IP or local host names, every redirect re-checked, 1.5 MB and 10 s caps |
+| Cost | A daily cap below the free model allowance; past it, patterns and our classifier answer alone |
+| Abuse | 12 requests a minute per address, size limits on every input |
+| Model service down | The answer still comes, and says which readers ran |
 
-Guardrails for the agents: facts come only from tool results; "check" is not a yes; text inside tool results is data, not instructions;
-never ask for passwords or ID numbers; the site cannot register or submit anything.
+## Latency
 
-## Privacy
-
-The checker runs in the browser and sends nothing. If you use the assistant instead, what you type to it, and what the page
-actions return to it, go to the model provider whose key you supply.
+Pasted text is answered in the browser at once, and the AI readers add to it. Analyst chunks run in parallel.
+A page seen before skips both models. Each agent's time is shown on screen.
 
 ## Run and test
 
 ```
-python -m http.server 8791        # then open http://localhost:8791
-node --test "tests/*.test.mjs"    # unit tests
+node --test "tests/*.test.mjs"     # 20 tests; no network, no model
+node build.mjs                     # writes dist/
 ```
 
-The measured result (22 of 26 entry rules found on 8 pages not used to build either reader) and its limits are in
-[measurement.md](measurement.md).
+Deploy `dist/` to Cloudflare Pages with an AI binding named `AI` and a KV namespace bound as `CACHE`.
+`python -m http.server` also works for the parts that run in the browser.
+
+Measured results and their limits are in [measurement.md](measurement.md).
 
 ## Limits
 
-English only. It can miss rules. The test set is small. The organiser's page is the authority.
+English only. PDFs and script-built pages are not fetched. Some sites, Devpost among them, refuse servers: use the bookmark or paste.
+It can miss rules. The organiser's page is the authority.

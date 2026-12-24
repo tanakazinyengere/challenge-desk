@@ -14,6 +14,7 @@ export const COUNTRIES = ("Afghanistan,Albania,Algeria,Angola,Argentina,Armenia,
 
 const ALIASES = { "South Korea": /\bSouth Korea\b|(?<!North )\bKorea\b/, "United States": /\b(?:U\.?S\.?A?\.?|United States(?: of America)?)(?![A-Za-z])/, "United Kingdom": /\b(?:U\.K\.|UK|United Kingdom|Great Britain)(?![A-Za-z])/, Russia: /\bRussian?\b/, Congo: /\bCongo\b/ };
 const has = (sentence, name) => (ALIASES[name] || new RegExp(`\\b${name}\\b`)).test(sentence);
+export const namesIn = (sentence) => COUNTRIES.filter((c) => has(sentence, c));
 
 export function sentences(text) {
   return String(text)

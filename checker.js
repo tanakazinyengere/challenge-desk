@@ -35,7 +35,7 @@ export const HEADLINE = {
 };
 const UNDER = {
   blocked: "Read the quoted line. If it looks wrong, check your age, student status and country.",
-  check: "Each line below is copied from what you pasted.",
+  check: "Each line below is copied from the rules.",
   open: "That is not a yes. Read the lines below before you start.",
   none: "Do not take that as a yes. Paste the eligibility part of the rules.",
 };
@@ -70,15 +70,21 @@ export function show(result, into) {
   const nodes = [head];
   if (!result.english) nodes.push(el("p", "warn", "This does not look like English. I only read English rules."));
   const list = el("ul", "clauses");
+  const passed = el("ul", "clauses");
   result.found.forEach((f, i) => {
     const item = el("li", `clause ${f.effect}`);
     item.style.setProperty("--i", Math.min(i, 12));
     const top = el("p", "clause-top");
     top.append(el("span", "chip", CHIP[f.effect]), el("span", "kind", f.label));
-    item.append(top, el("blockquote", "", f.sentence), el("p", "why", f.why));
-    list.append(item);
+    item.append(top, el("blockquote", "", f.sentence), el("p", "why", f.by ? `${f.why} Found by ${f.by}.` : f.why));
+    (f.effect === "fine" && result.found.length > 6 ? passed : list).append(item);
   });
   nodes.push(list);
+  if (passed.children.length) {
+    const more = el("details", "whole");
+    more.append(el("summary", "", `Lines you pass (${passed.children.length})`), passed);
+    nodes.push(more);
+  }
   if (result.section) {
     const more = el("details", "whole");
     more.append(el("summary", "", "The eligibility section, whole"), el("pre", "", result.section));
@@ -93,42 +99,4 @@ export function countryOptions(select) {
   const names = COUNTRIES.filter((c) => c !== "Crimea" && c !== "Quebec").sort();
   select.replaceChildren(new Option("Not said", ""), ...names.map((c) => new Option(c, c)));
   select.value = kept;
-}
-
-export function mount(getProfile) {
-  const form = document.querySelector("#paste");
-  if (!form) return;
-  const box = form.querySelector("textarea");
-  const out = document.querySelector("#result");
-  const note = form.querySelector("#paste-note");
-  let shown = false;
-
-  const run = async (scroll) => {
-    const text = box.value.trim();
-    if (text.length < 40) {
-      note.textContent = "Paste the rules first. A few lines are enough.";
-      box.focus();
-      return;
-    }
-    note.textContent = "";
-    let trained = null;
-    try {
-      trained = await loadModel();
-    } catch {
-      note.textContent = "The model did not load, so only the pattern check ran.";
-    }
-    show(check(text, getProfile(), trained), out);
-    shown = true;
-    if (scroll && matchMedia("(max-width: 899px)").matches) out.scrollIntoView({ block: "start" });
-  };
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    run(true);
-  });
-  form.querySelector("#sample").addEventListener("click", () => {
-    box.value = SAMPLE;
-    run(true);
-  });
-  document.addEventListener("desk:profile", () => shown && run(false));
 }
